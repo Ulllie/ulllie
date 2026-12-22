@@ -1,0 +1,7 @@
+{{- /* Images: lazy-loaded figure; the Markdown title ("...") becomes the caption. */ -}}
+{{- $src := .Destination -}}
+{{- with .Page.Resources.Get .Destination }}{{ $src = .RelPermalink }}{{ end -}}
+<figure class="figure">
+  <img src="{{ $src }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
+  {{- with .Title }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+</figure>

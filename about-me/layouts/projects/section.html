@@ -1,0 +1,56 @@
+{{ define "main" }}
+<main class="container page">
+  <header class="page-head">
+    <p class="page-head__kicker reveal" style="--d:0">~/{{ .Section }}</p>
+    <h1 class="page-head__title reveal" style="--d:1">{{ .Title }}</h1>
+    {{ with .Content }}<div class="page-head__intro reveal" style="--d:2">{{ . }}</div>{{ end }}
+  </header>
+
+  <div class="projects">
+    {{ range $i, $p := .Params.projects }}
+    {{ $hue := mod (hash.FNV32a $p.name) 360 }}
+    {{ $url := $p.link | default $p.github }}{{/* the title links to the site, or to the repository */}}
+    <article class="project spot{{ if $p.featured }} project--featured{{ end }} reveal" style="--hue: {{ $p.hue | default $hue }}; --d:{{ mod $i 2 }}">
+      <div class="project__body">
+        <div class="project__top">
+          <span class="project__mark" aria-hidden="true">{{ substr $p.name 0 1 }}</span>
+          {{ with $p.status }}<span class="status status--{{ . }}"><span class="status__dot"></span>{{ i18n (printf "status%s" (strings.FirstUpper .)) | default . }}</span>{{ end }}
+          {{ with $p.year }}<span class="project__year">{{ . }}</span>{{ end }}
+        </div>
+        <h2 class="project__name">
+          {{ if $url }}<a href="{{ $url }}" target="_blank" rel="noopener">{{ $p.name }}</a>{{ else }}{{ $p.name }}{{ end }}
+        </h2>
+        {{ with $p.description }}<p class="project__desc">{{ . | markdownify }}</p>{{ end }}
+        {{ with $p.tags }}<ul class="project__tags">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+        {{ with $p.platforms }}
+        {{ $names := dict "macos" "macOS" "linux" "Linux" "windows" "Windows" }}
+        <ul class="project__platforms">
+          {{ range . }}{{ $k := lower . }}<li>{{ partial "icon.html" $k }}<span>{{ index $names $k | default . }}</span></li>{{ end }}
+        </ul>
+        {{ end }}
+        {{ if or $p.github $p.link $p.soon }}
+        <div class="project__links">
+          {{ with $p.github }}<a class="btn" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "github" }}{{ i18n "sourceCode" }}</a>{{ end }}
+          {{ with $p.link }}<a class="btn btn--accent" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "demo" }}{{ partial "icon.html" "arrow" }}</a>{{ end }}
+          {{ with $p.soon }}<span class="soon">{{ partial "icon.html" "clock" }}{{ if eq . true }}{{ i18n "comingSoon" }}{{ else }}{{ . }}{{ end }}</span>{{ end }}
+        </div>
+        {{ end }}
+      </div>
+
+      {{ if $p.featured }}
+      <div class="project__visual" aria-hidden="true">
+        {{ with $p.image }}
+          <img src="{{ printf "images/projects/%s" . | relURL }}" alt="" loading="lazy">
+        {{ else }}
+          <div class="project__art">
+            <span class="project__art-orb"></span><span class="project__art-orb project__art-orb--2"></span>
+            <span class="project__art-name">{{ $p.name }}</span>
+          </div>
+        {{ end }}
+      </div>
+      {{ end }}
+    </article>
+    {{ end }}
+  </div>
+</main>
+{{ end }}

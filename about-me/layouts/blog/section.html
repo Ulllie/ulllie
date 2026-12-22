@@ -1,0 +1,33 @@
+{{ define "main" }}
+<main class="container page">
+  <header class="page-head">
+    <p class="page-head__kicker reveal" style="--d:0">~/{{ .Section }}</p>
+    <h1 class="page-head__title reveal" style="--d:1">{{ .Title }}</h1>
+    {{ with .Content }}<div class="page-head__intro reveal" style="--d:2">{{ . }}</div>{{ end }}
+  </header>
+
+  {{ range .RegularPages.GroupByDate "2006" }}
+  <section class="post-year">
+    <h2 class="post-year__label reveal">{{ .Key }}</h2>
+    <ol class="post-list">
+      {{ range .Pages }}
+      <li class="reveal">
+        <a class="post-row" href="{{ .RelPermalink }}">
+          <time class="post-row__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2 Jan" }}</time>
+          <div class="post-row__body">
+            <h3 class="post-row__title">{{ .Title }}</h3>
+            {{ with .Description }}<p class="post-row__desc">{{ . }}</p>{{ end }}
+            <p class="post-row__meta">
+              <span>{{ i18n "minRead" .ReadingTime }}</span>
+              {{ range .Params.tags }}<span class="tag">#{{ . }}</span>{{ end }}
+            </p>
+          </div>
+          <span class="post-row__arrow">{{ partial "icon.html" "arrow" }}</span>
+        </a>
+      </li>
+      {{ end }}
+    </ol>
+  </section>
+  {{ end }}
+</main>
+{{ end }}
