@@ -1,0 +1,29 @@
+{{- /* Top bar: section nav (Blog / Projects only when they have content), language switch, theme toggle. */ -}}
+{{- $blog := site.GetPage "/blog" -}}
+{{- $projects := site.GetPage "/projects" -}}
+{{- $section := .Section -}}
+<header class="topbar">
+  <div class="topbar__inner">
+    <nav class="nav" aria-label="Main">
+      <a href="{{ site.Home.RelPermalink }}" {{ if .IsHome }}class="active" aria-current="page"{{ end }}>{{ i18n "navHome" }}</a>
+      {{ with $blog }}{{ if .RegularPages }}
+      <a href="{{ .RelPermalink }}" {{ if eq $section "blog" }}class="active" aria-current="page"{{ end }}>{{ i18n "navBlog" }}</a>
+      {{ end }}{{ end }}
+      {{ with $projects }}{{ if .Params.projects }}
+      <a href="{{ .RelPermalink }}" {{ if eq $section "projects" }}class="active" aria-current="page"{{ end }}>{{ i18n "navProjects" }}</a>
+      {{ end }}{{ end }}
+    </nav>
+    <div class="topbar__actions">
+      <nav class="lang" aria-label="Language">
+        {{ range site.Home.AllTranslations }}
+          {{ $target := . }}
+          {{ range where $.AllTranslations "Language.Lang" .Language.Lang }}{{ $target = . }}{{ end }}
+          <a href="{{ $target.RelPermalink }}" hreflang="{{ .Language.Lang }}" {{ if eq .Language.Lang site.Language.Lang }}class="active" aria-current="true"{{ end }}>{{ .Language.Label }}</a>
+        {{ end }}
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="{{ i18n "toggleTheme" }}" title="{{ i18n "toggleTheme" }}">
+        {{ partial "icon.html" "sun" }}{{ partial "icon.html" "moon" }}
+      </button>
+    </div>
+  </div>
+</header>

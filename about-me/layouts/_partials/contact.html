@@ -1,0 +1,35 @@
+{{- /* One contact block. Input: dict "type" "value". Builds url, label and icon from the block type. */ -}}
+{{- $t := .type -}}
+{{- $v := strings.TrimSpace (string .value) -}}
+{{- $isURL := or (hasPrefix $v "http://") (hasPrefix $v "https://") -}}
+{{- $handle := cond $isURL (path.Base (strings.TrimSuffix "/" $v)) (strings.TrimPrefix "@" $v) -}}
+{{- $url := "" -}}
+{{- $label := $v -}}
+
+{{- if eq $t "cv" -}}
+  <li>
+  {{- with resources.Get (printf "files/%s" $v) }}
+    <a class="contact contact--accent" href="{{ .RelPermalink }}" download><span class="contact__icon">{{ partial "icon.html" "download" }}</span><span class="contact__label">{{ i18n "downloadCV" }}</span></a>
+  {{- else }}
+    <span class="contact contact--accent contact--disabled" aria-disabled="true" title="{{ i18n "cvSoon" }}"><span class="contact__icon">{{ partial "icon.html" "download" }}</span><span class="contact__label">{{ i18n "downloadCV" }}</span><span class="contact__note">{{ i18n "cvSoon" }}</span></span>
+  {{- end }}
+  </li>
+{{- else -}}
+  {{- if eq $t "telegram" -}}
+    {{- $url = cond $isURL $v (printf "https://t.me/%s" $handle) -}}
+    {{- $label = printf "@%s" $handle -}}
+  {{- else if in (slice "gmail" "email") $t -}}
+    {{- $url = printf "mailto:%s" (strings.TrimPrefix "mailto:" $v) -}}
+    {{- $label = strings.TrimPrefix "mailto:" $v -}}
+  {{- else if eq $t "github" -}}
+    {{- $url = cond $isURL $v (printf "https://github.com/%s" $handle) -}}
+    {{- $label = $handle -}}
+  {{- else if eq $t "linkedin" -}}
+    {{- $url = cond $isURL $v (printf "https://www.linkedin.com/in/%s" $handle) -}}
+    {{- $label = $handle -}}
+  {{- else -}}
+    {{- $url = $v -}}
+    {{- $label = replaceRE `^https?://(www\.)?` "" $v | strings.TrimSuffix "/" -}}
+  {{- end }}
+  <li><a class="contact" href="{{ $url }}" {{ if not (hasPrefix $url "mailto:") }}target="_blank" rel="noopener"{{ end }}><span class="contact__icon">{{ partial "icon.html" $t }}</span><span class="contact__label">{{ $label }}</span></a></li>
+{{- end -}}

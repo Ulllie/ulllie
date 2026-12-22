@@ -1,0 +1,80 @@
+{{ define "main" }}
+{{ $contacts := slice }}{{ with site.GetPage "/contacts" }}{{ $contacts = .Params.contacts }}{{ end }}
+{{ $rows := slice }}{{ with site.GetPage "/stack" }}{{ $rows = .Params.rows }}{{ end }}
+{{ $jobs := (site.GetPage "/experience").Pages.ByWeight }}
+
+<main>
+  {{/* ───────── HERO ───────── */}}
+  <section class="hero container{{ if not $contacts }} hero--solo{{ end }}">
+    {{ with $contacts }}
+    <ul class="contacts reveal" style="--d:0">
+      {{ range . }}{{ range $type, $value := . }}{{ partial "contact.html" (dict "type" $type "value" $value) }}{{ end }}{{ end }}
+    </ul>
+    {{ end }}
+
+    <div class="hero__main">
+      <p class="hero__location reveal" style="--d:1">{{ partial "icon.html" "pin" }}{{ .Params.location }}</p>
+      <h1 class="hero__name reveal" style="--d:2">{{ .Params.name }}</h1>
+      <p class="hero__role reveal" style="--d:3"><span class="prompt">&gt;</span> {{ .Params.role }}<span class="caret" aria-hidden="true"></span></p>
+      {{ with .Content }}<div class="hero__about reveal" style="--d:4">{{ . }}</div>{{ end }}
+    </div>
+  </section>
+
+  {{/* ───────── STACK ───────── */}}
+  {{ with $rows }}
+  <section class="section" id="stack">
+    <div class="container">
+      <h2 class="section__title reveal"><span class="section__num">01</span>{{ $.Params.stackTitle }}</h2>
+    </div>
+    {{ $speed := site.Params.stackCarouselSpeed | default 3 }}
+    {{ range $i, $items := $rows }}
+      {{ with $items }}
+      {{ $n := len $items }}
+      {{/* repeat short rows so one copy is wider than the screen */}}
+      {{ $reps := math.Ceil (div 10.0 $n) | int }}
+      <div class="stack-row reveal" style="--d:{{ $i }}">
+        <div class="marquee{{ if modBool $i 2 | not }} marquee--reverse{{ end }}" style="--duration: {{ mul $speed $n $reps }}s">
+          <div class="marquee__track">
+            {{ range $copy := seq 2 }}
+            <ul class="marquee__group" {{ if eq $copy 2 }}aria-hidden="true"{{ end }}>
+              {{ range $r := seq $reps }}{{ range $items }}
+                {{ partial "tech.html" (dict "item" . "hidden" (or (gt $r 1) (eq $copy 2))) }}
+              {{ end }}{{ end }}
+            </ul>
+            {{ end }}
+          </div>
+        </div>
+      </div>
+      {{ end }}
+    {{ end }}
+  </section>
+  {{ end }}
+
+  {{/* ───────── EXPERIENCE ───────── */}}
+  {{ with $jobs }}
+  <section class="section container" id="experience">
+    <h2 class="section__title reveal"><span class="section__num">02</span>{{ $.Params.experienceTitle }}</h2>
+    <ol class="timeline">
+      {{ range $jobs }}
+      <li class="job reveal">
+        <div class="job__head">
+          <h3 class="job__company">
+            {{ if .Params.link }}<a href="{{ .Params.link }}" target="_blank" rel="noopener">{{ .Params.company }}{{ partial "icon.html" "arrow" }}</a>{{ else }}{{ .Params.company }}{{ end }}
+          </h3>
+          <span class="job__period">{{ .Params.period }}</span>
+        </div>
+        {{ with .Params.role }}<p class="job__role">{{ . }}</p>{{ end }}
+        <div class="job__text">{{ .Content }}</div>
+      </li>
+      {{ end }}
+      {{/* optional note about earlier, unlisted experience (experience/_index.md → earlier) */}}
+      {{ with (site.GetPage "/experience").Params.earlier }}
+      <li class="job job--earlier reveal">
+        <p class="job__earlier">{{ . | markdownify }}</p>
+      </li>
+      {{ end }}
+    </ol>
+  </section>
+  {{ end }}
+</main>
+{{ end }}

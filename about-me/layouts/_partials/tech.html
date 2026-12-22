@@ -1,0 +1,22 @@
+{{- /* One carousel card. Input: dict "item" (string or {name, icon, mono}) "hidden" (bool). */ -}}
+{{- $name := "" -}}{{- $icon := "" -}}{{- $mono := "" -}}
+{{- if reflect.IsMap .item -}}
+  {{- $name = .item.name -}}{{- $icon = .item.icon | default "" -}}{{- $mono = .item.mono -}}
+{{- else -}}
+  {{- $name = string .item -}}
+{{- end -}}
+{{- if not $icon }}{{ $icon = printf "%s.svg" (replaceRE `[^a-z0-9]` "" (lower $name)) }}{{ end -}}
+{{- $file := printf "static/icons/stack/%s" $icon -}}
+{{- $svg := "" -}}
+{{- if fileExists $file -}}
+  {{- $svg = readFile $file | replaceRE `<title>[^<]*</title>` "" -}}
+  {{- /* prefix internal ids (gradients) so inline icons on one page don't clash */ -}}
+  {{- $p := replaceRE `[^a-z0-9]` "" (lower $icon) -}}
+  {{- $svg = $svg | replaceRE ` id="([^"]+)"` (printf ` id="%s-$1"` $p) | replaceRE `url\(#` (printf "url(#%s-" $p) | replaceRE `href="#` (printf `href="#%s-` $p) -}}
+{{- end -}}
+{{- /* an SVG without explicit colours is single-colour: tint it with the theme text colour */ -}}
+{{- if and $svg (eq $mono "") }}{{ $mono = not (findRE `fill="#|fill:\s*#|stop-color` $svg 1) }}{{ end -}}
+<li class="tech{{ if and $svg $mono }} tech--mono{{ end }}"{{ if .hidden }} aria-hidden="true"{{ end }}>
+  <span class="tech__icon">{{ with $svg }}{{ . | safeHTML }}{{ else }}<span class="tech__mono">{{ substr $name 0 2 }}</span>{{ end }}</span>
+  <span class="tech__name">{{ $name }}</span>
+</li>

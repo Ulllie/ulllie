@@ -1,0 +1,74 @@
+# ─────────────────────────────────────────────────────────────
+#  Технические настройки сайта. Контент правится в папке content/
+# ─────────────────────────────────────────────────────────────
+baseURL = "https://ulllie.github.io/ulllie/"
+title = "Viktor Konev"
+defaultContentLanguage = "ru"          # язык по умолчанию (открывается на /)
+defaultContentLanguageInSubdir = false
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]
+
+[languages]
+  [languages.ru]
+    label = "RU"
+    weight = 1
+  [languages.en]
+    label = "EN"
+    weight = 2
+
+# content/ru → Russian version, content/en → English version,
+# content/stack.md and content/contacts.md are shared by both languages.
+[module]
+  [[module.mounts]]
+    source = "content/ru"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["ru"]
+  [[module.mounts]]
+    source = "content/en"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["en"]
+  [[module.mounts]]
+    source = "content/stack.md"
+    target = "content/stack.md"
+    [module.mounts.sites.matrix]
+      languages = ["ru"]
+  [[module.mounts]]
+    source = "content/stack.md"
+    target = "content/stack.md"
+    [module.mounts.sites.matrix]
+      languages = ["en"]
+  [[module.mounts]]
+    source = "content/contacts.md"
+    target = "content/contacts.md"
+    [module.mounts.sites.matrix]
+      languages = ["ru"]
+  [[module.mounts]]
+    source = "content/contacts.md"
+    target = "content/contacts.md"
+    [module.mounts.sites.matrix]
+      languages = ["en"]
+
+# Служебные md-файлы (стек, опыт, контакты) не превращаются в отдельные страницы
+[[cascade]]
+  [cascade.build]
+    render = "never"
+    list = "local"
+  [cascade.target]
+    path = "{/stack,/experience,/experience/**,/contacts}"
+
+[params]
+  # Скорость карусели: секунд на одну карточку (больше = медленнее)
+  stackCarouselSpeed = 3
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+# Code highlighting in blog posts (colours live in assets/css/main.css)
+[markup.highlight]
+  noClasses = false
+  lineNos = false
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3

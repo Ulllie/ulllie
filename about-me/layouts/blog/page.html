@@ -1,0 +1,40 @@
+{{ define "main" }}
+<div class="read-progress" aria-hidden="true"><span></span></div>
+<main class="container page">
+  <article class="post">
+    <header class="post__head">
+      <a class="back-link reveal" style="--d:0" href="{{ .Parent.RelPermalink }}">{{ partial "icon.html" "back" }}{{ i18n "backToBlog" }}</a>
+      <h1 class="post__title reveal" style="--d:1">{{ .Title }}</h1>
+      {{ with .Description }}<p class="post__lead reveal" style="--d:2">{{ . }}</p>{{ end }}
+      <p class="post__meta reveal" style="--d:3">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{{ i18n "minRead" .ReadingTime }}</span>
+        {{ range .Params.tags }}<span class="tag">#{{ . }}</span>{{ end }}
+      </p>
+    </header>
+
+    {{ if and .Params.toc (gt (len .Fragments.Headings) 0) }}
+    <details class="toc reveal" open>
+      <summary>{{ i18n "onThisPage" }}</summary>
+      {{ .TableOfContents }}
+    </details>
+    {{ end }}
+
+    <div class="prose reveal" style="--d:4">
+      {{ .Content }}
+    </div>
+  </article>
+
+  {{ if or .PrevInSection .NextInSection }}
+  <nav class="post-nav" aria-label="Posts">
+    {{ with .NextInSection }}
+    <a class="post-nav__item" href="{{ .RelPermalink }}"><span class="post-nav__label">{{ partial "icon.html" "back" }}{{ i18n "nextPost" }}</span><span class="post-nav__title">{{ .Title }}</span></a>
+    {{ else }}<span></span>{{ end }}
+    {{ with .PrevInSection }}
+    <a class="post-nav__item post-nav__item--right" href="{{ .RelPermalink }}"><span class="post-nav__label">{{ i18n "prevPost" }}{{ partial "icon.html" "forward" }}</span><span class="post-nav__title">{{ .Title }}</span></a>
+    {{ end }}
+  </nav>
+  {{ end }}
+</main>
+{{ end }}
